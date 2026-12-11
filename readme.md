@@ -34,7 +34,6 @@ While modern AI interfaces pile on gigabytes of heavy frameworks and sluggish ab
 - **🧠 Built for Serious AI Workflows:** Connects seamlessly to OpenAI-compatible endpoints, custom models, and reasoning/thinking controls.
 - **🔌 Bridge-Powered Flexibility:** Includes `tcx_bridge.py` to link external and local AI backends smoothly into the interface.
 - **🔍 100% Open Source Code:** Every single line powering **[tcx.wuaze.com](https://tcx.wuaze.com)** is right here—nothing hidden, no black boxes.
-- **🛠️ Instantly Hackable:** Clean, self-contained files with no complex build pipelines—open a file, read the code, and modify anything you want.
 
 ---
 
@@ -53,22 +52,7 @@ Everything powering TCX AI lives cleanly inside 7 focused files:
 | `README.md` | Project overview and documentation |
 
 ---
-
-## 🖼️ Preview
-
-| Workspace | Controls & Features |
-| :---: | :---: |
-| ![Main Interface](assets/screenshot-1.png) | ![Controls](assets/screenshot-2.png) |
-
----
-
-## 🤝 Contributing & Hacking on the Code
-
-Found a cool improvement, UI polish, or feature idea?
-1. **Fork** this repository
-2. Make your edits directly in the source files
-3. Open a **Pull Request** or drop an idea in **[Issues](../../issues)**
-
+I will release my own free api keys and model info on 50 stars if it get.
 ---
 
 <div align="center">
