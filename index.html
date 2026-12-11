@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en" data-shade="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#0b0e19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TCX AI — Developer IDE, NVIDIA NIM, Multi-Proxy Vault &amp; Media Studio</title>
+  <meta name="description" content="TCX AI — Antigravity-style App Maker IDE with local PC access, NVIDIA NIM & Multi-Proxy Model Vault, Python/HTTP/Multi-Language Workbench, and Image/Video Studio." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2327272A' stroke-width='2'/%3E%3Cpath d='M16 22h14v4h-5v18h-4V26h-5v-4zm17 0h4.5l4.5 7.5L46.5 22H51l-6.8 10.7L51.5 44H47l-5-8-5 8h-4.5l7.3-11.3L33 22z' fill='%23F4F4F5'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Markdown & Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="styles.css?v=67" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat navigation">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span>TCX</span>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">TCX AI</span>
+            <span class="brand-sub">STUDIO</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Close sidebar" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button id="newChatBtn" class="btn-primary new-chat-btn" title="New Chat (Ctrl+K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New Chat</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+
+      <!-- 1-Click Saved Models Vault in Sidebar -->
+      <div class="sidebar-section vault-section">
+        <div class="section-label-row">
+          <span class="section-label">★ Saved Models</span>
+          <button id="sidebarAddModelBtn" class="text-btn accent-link" title="Add or manage saved models">+ Add</button>
+        </div>
+        <div id="sidebarVaultList" class="sidebar-vault-list"></div>
+      </div>
+
+      <!-- Mode / Persona Selector (Collapsible for a cleaner sidebar) -->
+      <details class="sidebar-collapsible">
+        <summary class="section-label sidebar-collapsible-summary">
+          <span>Assistant Style</span>
+          <svg class="collapsible-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div id="personaList" class="persona-grid" role="radiogroup" aria-label="AI Persona"></div>
+      </details>
+
+      <!-- Search Chats -->
+      <div class="sidebar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="chatSearchInput" name="tcx_hist_q" type="search" placeholder="Search history..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')" />
+      </div>
+
+      <!-- Chat History -->
+      <div class="sidebar-section history-section">
+        <div class="section-label-row">
+          <span class="section-label">History</span>
+          <button id="clearAllChatsBtn" class="text-btn" title="Delete all chats">Clear all</button>
+        </div>
+        <div id="chatHistoryList" class="chat-history-list"></div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="sidebarAccountBtn" class="sidebar-account-btn" title="Sign In / Register &amp; Server Cloud Sync">
+          <span class="status-dot" id="sidebarAuthDot"></span>
+          <div class="sidebar-account-info">
+            <strong id="sidebarAccountName">Sign In / Register</strong>
+            <span id="sidebarAccountSub">Save models &amp; chats on server</span>
+          </div>
+        </button>
+        <div class="shade-toggle" role="group" aria-label="Color theme">
+          <button id="shadeObsidianBtn" class="shade-btn active" data-shade="obsidian">Midnight</button>
+          <button id="shadeGraphiteBtn" class="shade-btn" data-shade="graphite">Aurora</button>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button id="exportChatTxtBtn" class="icon-text-btn" title="Download full chat as .txt (includes AI reasoning/thinking)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            <span>Export .txt</span>
+          </button>
+          <button id="exportChatBtn" class="icon-text-btn" title="Export current chat as Markdown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export .md</span>
+          </button>
+          <button id="openSettingsSidebarBtn" class="icon-text-btn span-2" title="Model Vault, PC Bridge &amp; Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-container">
+      <!-- TOP GLASS HEADER -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="toggleSidebarBtn" class="icon-btn" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+
+          <!-- Unified 1-Click Model & Provider Switcher -->
+          <div class="model-picker" id="modelPicker">
+            <button id="modelPickerBtn" class="model-picker-btn" aria-haspopup="listbox" aria-expanded="false" title="Switch saved model or provider in 1 click">
+              <span class="model-dot" id="activeModelDot"></span>
+              <span id="currentProviderBadge" class="provider-pill-tag">GOOGLE</span>
+              <span id="currentModelLabel" class="model-name">gemini-3-flash-preview</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div id="modelDropdown" class="model-dropdown" role="listbox">
+              <div class="model-dropdown-top">
+                <div class="model-search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                  <input id="modelSearchInput" name="tcx_model_q" type="search" placeholder="Search NVIDIA NIM, Baseten, DeepSeek, Gemini..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')" />
+                </div>
+                <button id="dropdownManageVaultBtn" class="mini-btn primary" title="Add models &amp; proxies">+ Vault</button>
+              </div>
+
+              <div class="dropdown-filter-bar" id="dropdownFilterBar">
+                <button class="dd-filter active" data-filter="all">All</button>
+                <button class="dd-filter" data-filter="saved">★ Saved</button>
+                <button class="dd-filter" data-filter="chat">Chat</button>
+                <button class="dd-filter" data-filter="image">Image</button>
+                <button class="dd-filter" data-filter="video">Video</button>
+              </div>
+
+              <div id="modelOptionsList" class="model-options-list"></div>
+
+              <div class="custom-model-box">
+                <input id="customModelInput" type="text" placeholder="Quick model ID on active provider..." />
+                <button id="applyCustomModelBtn" class="mini-btn primary">Use</button>
+                <button id="quickStarCurrentBtn" class="mini-btn" title="Save active model + proxy to Vault">★ Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Simple Chat <-> Antigravity Dev IDE Mode Switcher -->
+          <div class="app-mode-switch" role="group" aria-label="Workspace Mode">
+            <button id="modeSimpleBtn" class="app-mode-btn active" title="Clean Simple Chat Mode (Ctrl+Shift+D)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Chat</span>
+            </button>
+            <button id="toggleDevModeBtn" class="app-mode-btn" title="Antigravity / Cursor Developer IDE Mode (Ctrl+Shift+D)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Dev</span>
+            </button>
+          </div>
+
+          <!-- Local PC Bridge Status Pill -->
+          <button id="bridgeStatusPill" class="status-pill bridge-pill" title="PC Bridge &amp; NVIDIA NIM Zero-CORS Proxy">
+            <span class="status-dot"></span>
+            <span id="bridgeStatusText">PC Bridge</span>
+          </button>
+
+          <!-- Account / Server Sync Pill (Simple ID & Password + Remember Me) -->
+          <button id="authStatusPill" class="status-pill auth-pill" title="Sign In / Register to sync models, API keys, chats &amp; projects on the server">
+            <span class="status-dot"></span>
+            <span id="authStatusText">Sign In</span>
+          </button>
+
+          <!-- Click-to-Expand Error & Diagnostics Console Button -->
+          <button id="toggleErrorLogBtn" class="icon-btn error-log-toggle-btn" title="Open Error &amp; Diagnostics Log (inspect or copy exact network, API, stream &amp; runtime errors)" aria-label="Toggle Error Log" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span id="errorLogBadge" class="error-log-badge hidden">0</span>
+          </button>
+
+          <!-- Quick 1-Click Download Full Chat (.txt incl. AI Reasoning) -->
+          <button id="topbarExportTxtBtn" class="icon-btn" title="Download full chat as .txt (includes AI reasoning)" aria-label="Download chat as TXT">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+          </button>
+
+          <!-- API Status Pill -->
+          <button id="apiKeyStatusPill" class="status-pill warning" title="Open Model Vault, Proxy &amp; API Settings">
+            <span class="status-dot"></span>
+            <span id="apiKeyStatusText">Setup API</span>
+          </button>
+
+          <button id="toggleWorkbenchBtn" class="workbench-toggle-btn" title="Toggle Live Code Workbench">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Workbench</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MOBILE DEVELOPER MODE PANE SWITCHER (visible in Dev Mode on <=960px) -->
+      <div id="mobileDevBar" class="mobile-dev-bar" role="tablist" aria-label="Developer IDE views">
+        <button class="mdev-tab active" data-mdev="chat">AI Agent</button>
+        <button class="mdev-tab" data-mdev="files">Files</button>
+        <button class="mdev-tab" data-mdev="editor">Editor</button>
+        <button class="mdev-tab" data-mdev="preview">Preview</button>
+        <button class="mdev-tab" data-mdev="console">Console</button>
+      </div>
+
+      <!-- SPLIT CONTENT AREA: [DEV EXPLORER] + [CHAT / AI AGENT] + [WORKBENCH IDE] -->
+      <div id="workspaceSplit" class="workspace-split">
+        <!-- DEVELOPER MODE FILE EXPLORER (shown in Dev Mode) -->
+        <aside id="devExplorerPane" class="dev-explorer-pane" aria-label="Project Explorer">
+          <div class="explorer-header">
+            <div class="explorer-title-wrap">
+              <span class="explorer-title">PROJECTS</span>
+              <span id="workspaceSourceBadge" class="workspace-badge">VIRTUAL</span>
+            </div>
+            <div class="explorer-actions">
+              <button id="devRulesFileBtn" class="mini-btn rules-pill-btn" title="Edit TCX.md project rules (like .cursorrules / CLAUDE.md)">TCX.md</button>
+              <button id="devNewFileBtn" class="icon-btn sm" title="New File">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              </button>
+              <button id="devDownloadZipBtn" class="icon-btn sm" title="Download entire project as .zip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+              <button id="devRefreshFilesBtn" class="icon-btn sm" title="Refresh files">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+              <button id="closeProjectBtn" class="icon-btn sm" title="Close Project &amp; return to clean Chat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multi-Project Manager Bar -->
+          <div class="project-manager-bar">
+            <select id="projectSelect" class="compact-select project-select" title="Switch saved project"></select>
+            <button id="newProjectBtn" class="icon-btn sm" title="Create New Project">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="renameProjectBtn" class="icon-btn sm" title="Rename Project">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <button id="deleteProjectBtn" class="icon-btn sm" title="Delete active project">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+            <button id="deleteAllProjectsBtn" class="icon-btn sm danger-icon" title="Delete ALL projects at once">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="14" y2="15"/><line x1="14" y1="11" x2="10" y2="15"/></svg>
+            </button>
+          </div>
+
+          <!-- Upload Files / Folder / ZIP + PC Access Grid -->
+          <div class="pc-access-box">
+            <label class="pc-action-btn" title="Upload files or .zip archive into this project" style="cursor:pointer">
+              <input id="devUploadFilesInput" type="file" multiple accept=".zip,image/*,.txt,.md,.js,.ts,.jsx,.tsx,.py,.html,.htm,.css,.json,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.sql,.xml,.yaml,.yml,.sh,.env,.svg" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Upload File/ZIP</span>
+            </label>
+            <label class="pc-action-btn" title="Upload an entire folder from your PC or Android into this project" style="cursor:pointer">
+              <input id="devUploadFolderInput" type="file" webkitdirectory directory multiple hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 11 15 14"/></svg>
+              <span>Upload Folder</span>
+            </label>
+            <button id="openPcFolderBtn" class="pc-action-btn" title="Open a real folder on your PC (read/write directly)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>PC Folder</span>
+            </button>
+            <button id="connectBridgeExplorerBtn" class="pc-action-btn" title="Connect tcx_bridge.py for PC Terminal, Python &amp; NVIDIA NIM">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span id="explorerBridgeLabel">PC Bridge</span>
+            </button>
+          </div>
+
+          <!-- Project-Wide Search & Starter Templates -->
+          <div class="explorer-search-row">
+            <div class="explorer-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input id="devFileSearchInput" name="tcx_file_q" type="search" placeholder="Search files &amp; code..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')" />
+            </div>
+            <select id="devTemplateSelect" class="compact-select full-w" title="Load starter project template">
+              <option value="">+ Load Starter Template...</option>
+              <option value="pygame_2d">Python 2D Game (Pygame — Runs in Browser!)</option>
+              <option value="ursina_3d">Python 3D Game (Ursina WebGL — Runs in Browser!)</option>
+              <option value="lua_love2d">Lua 2D Game (LÖVE2D — Runs in Browser!)</option>
+              <option value="phaser_2d">JavaScript 2D Game (Phaser 3)</option>
+              <option value="car_3d">JavaScript 3D Racing Game (Three.js)</option>
+              <option value="pyscript_html">PyScript HTML5 Python App</option>
+              <option value="godot_gd">Godot 4 GDScript Player (main.gd)</option>
+              <option value="unity_cs">Unity C# Player Controller (.cs)</option>
+              <option value="renpy_vn">Ren'Py Visual Novel Script (.rpy)</option>
+              <option value="webapp">Modern Web App (HTML/CSS/JS)</option>
+              <option value="python_app">Python Script / CLI App</option>
+              <option value="fastapi">Python FastAPI Server</option>
+              <option value="game">2D Canvas Game Starter</option>
+            </select>
+          </div>
+
+          <div id="workspacePathLabel" class="workspace-path-label">In-Browser Project</div>
+
+          <!-- Search Results (shown when searching code) -->
+          <div id="devSearchResults" class="dev-search-results hidden"></div>
+
+          <!-- File List -->
+          <div id="devFileTree" class="dev-file-tree"></div>
+
+          <div class="explorer-footer">
+            <div class="explorer-footer-row">
+              <button id="devSaveAllBtn" class="mini-btn primary full-w" title="Save all files to project/PC disk (Ctrl+S)">Save</button>
+              <button id="devFooterZipBtn" class="mini-btn full-w" title="Download this entire project as a .zip file">↓ .ZIP</button>
+            </div>
+            <div class="explorer-footer-row">
+              <button id="devDeleteAllFilesBtn" class="mini-btn danger full-w" title="Delete all files in this project at once (Undoable)">Delete All Files</button>
+              <button id="devCloseProjectFooterBtn" class="mini-btn full-w" title="Close Project &amp; Workbench">Close Project</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CHAT / AI AGENT PANE -->
+        <main class="chat-pane" id="chatPane">
+          <!-- Antigravity / Cursor AI Agent Header (only visible in Developer Mode) -->
+          <div id="devAgentBar" class="dev-agent-bar">
+            <div class="dev-agent-left">
+              <button id="toggleDevExplorerBtn" type="button" class="icon-btn sm" title="Show/Hide Project Files Explorer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+              </button>
+              <span class="agent-pulse"></span>
+              <strong>Agent</strong>
+            </div>
+            <div class="dev-agent-actions">
+              <div class="dev-history-group" role="group" aria-label="Undo and Redo">
+                <button id="devUndoCheckpointBtn" type="button" class="mini-btn" disabled title="Undo 1 step (Ctrl+Alt+Z)">↶ Undo</button>
+                <button id="devRedoCheckpointBtn" type="button" class="mini-btn" disabled title="Redo 1 step (Ctrl+Alt+Y)">↷ Redo</button>
+              </div>
+              <button id="devCompactHistoryBtn" type="button" class="mini-btn" title="Compress older chat turns to save 60-80% tokens (/compact)">Compact</button>
+              <div class="dev-opts-wrap" id="devAgentOptsWrap">
+                <button id="devAgentOptsBtn" type="button" class="mini-btn" aria-haspopup="menu" aria-expanded="false" title="Agent toggles (Context, Auto-Apply, Smart Edit, Auto-Continue, Auto-Verify)">⚙</button>
+                <div id="devAgentOptsMenu" class="dev-opts-popover hidden" role="menu">
+                  <label class="mini-toggle" title="Include open project files in AI context">
+                    <input id="devIncludeContextToggle" type="checkbox" checked />
+                    <span>Include Workspace Context</span>
+                  </label>
+                  <label class="mini-toggle" title="Automatically write AI-generated files into your project &amp; refresh preview">
+                    <input id="devAutoApplyToggle" type="checkbox" checked />
+                    <span>Auto-Apply &amp; Refresh Preview</span>
+                  </label>
+                  <label class="mini-toggle" title="Surgical Patch Mode: edit large files via SEARCH/REPLACE &amp; Hashline anchors">
+                    <input id="devSmartPatchToggle" type="checkbox" checked />
+                    <span>Smart Surgical Edit</span>
+                  </label>
+                  <label class="mini-toggle" title="Keep generating automatically across token limits until all code files finish">
+                    <input id="devAutoContinueToggle" type="checkbox" checked />
+                    <span>Auto-Continue Long Code</span>
+                  </label>
+                  <label class="mini-toggle" title="Automatically run Static Audit + Sandbox Verify and silent 1-pass repair">
+                    <input id="devAutoVerifyToggle" type="checkbox" checked />
+                    <span>Auto-Verify &amp; Silent Repair</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drag & Drop Overlay -->
+          <div id="dropOverlay" class="drop-overlay" aria-hidden="true">
+            <div class="drop-overlay-card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong>Drop images or code files here</strong>
+              <span>Works for Chat Vision, Image Editing, and Image-to-Video</span>
+            </div>
+          </div>
+
+          <div id="chatScrollArea" class="chat-scroll-area">
+            <!-- Empty / Welcome State -->
+            <section id="welcomeState" class="welcome-state">
+              <div class="welcome-logo-glow" aria-hidden="true">TCX</div>
+              <h1 class="welcome-title">What can I help with?</h1>
+              <p class="welcome-subtitle">
+                Chat, code, or generate images &amp; videos with Gemini, Modal.com, or any API.
+              </p>
+
+              <div id="apiKeyPromptBanner" class="key-banner">
+                <div class="key-banner-text">
+                  <strong>Connect an API to start</strong>
+                  <span>Use Gemini (free), Modal.com, or any OpenAI-compatible key.</span>
+                </div>
+                <div class="key-banner-actions">
+                  <button id="bannerOpenSettingsBtn" class="btn-primary">Gemini</button>
+                  <button id="bannerOpenModalBtn" class="mini-btn primary-outline">Modal.com</button>
+                  <button id="bannerOpenProxyBtn" class="mini-btn primary-outline">Vault</button>
+                  <button id="bannerOpenDevModeBtn" class="mini-btn primary-outline">Dev IDE</button>
+                </div>
+              </div>
+
+              <div class="starter-grid">
+                <button class="starter-card" data-mode="dev" data-prompt="Build a complete multi-file dark monochrome Task &amp; Pomodoro Productivity App with separate index.html, styles.css, and app.js including localStorage persistence and sound alerts.">
+                  <div class="starter-title">Build a web app</div>
+                  <div class="starter-desc">HTML, CSS &amp; JS with instant live preview</div>
+                </button>
+                <button class="starter-card" data-mode="dev" data-prompt="Write a Python script main.py that prints a clean CLI system &amp; math benchmark dashboard.">
+                  <div class="starter-title">Run Python code</div>
+                  <div class="starter-desc">Execute right inside the browser</div>
+                </button>
+                <button class="starter-card" data-mode="image" data-prompt="Ultra-detailed cyberpunk street motorcycle parked under glowing rain-soaked neon signs in Tokyo at night, cinematic volumetric lighting, 8k photography">
+                  <div class="starter-title">Create an image</div>
+                  <div class="starter-desc">Generate or edit with Gemini &amp; Imagen</div>
+                </button>
+                <button class="starter-card" data-mode="chat" data-prompt="Help me debug a piece of code cleanly — explain the root cause in 2 lines and give the exact fix.">
+                  <div class="starter-title">Debug &amp; fix code</div>
+                  <div class="starter-desc">Paste code or upload a file / folder</div>
+                </button>
+              </div>
+            </section>
+
+            <!-- Messages Container -->
+            <div id="messagesList" class="messages-list" aria-live="polite"></div>
+          </div>
+
+          <!-- Floating Jump-to-Bottom Button -->
+          <button id="scrollToBottomBtn" class="scroll-bottom-btn" title="Scroll to latest message" aria-label="Scroll to latest message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <!-- INPUT COMPOSER -->
+          <div class="composer-wrap">
+            <!-- Studio Mode Switcher + Context Controls -->
+            <div class="studio-bar">
+              <div class="studio-mode-switch" role="tablist" aria-label="Generation Mode">
+                <button class="studio-mode-btn active" data-gen-mode="chat" role="tab" aria-selected="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>Chat</span>
+                </button>
+                <button class="studio-mode-btn" data-gen-mode="image" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span>Image</span>
+                </button>
+                <button class="studio-mode-btn" data-gen-mode="video" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                  <span>Video</span>
+                </button>
+              </div>
+
+              <!-- Agent Execution Mode: Build | Plan | Ask (Claude Code / Cursor Style) -->
+              <div class="agent-exec-switch" id="agentExecSwitch" role="group" aria-label="Agent Mode">
+                <button type="button" class="agent-exec-btn active" data-agent-mode="build" title="Build Mode: write &amp; surgically patch files">Build</button>
+                <button type="button" class="agent-exec-btn" data-agent-mode="plan" title="Plan Mode: outline exact file changes first with zero edits, then Approve &amp; Execute">Plan</button>
+                <button type="button" class="agent-exec-btn" data-agent-mode="ask" title="Ask Mode: read-only Q&amp;A without modifying files">Ask</button>
+              </div>
+
+              <!-- Smart Context Budget Selector (Saves 60-85% Input Tokens!) -->
+              <div class="context-budget-wrap" id="contextBudgetWrap" title="Controls how many project files &amp; turns are sent to save API tokens">
+                <select id="contextBudgetSelect" class="thinking-quick-select" aria-label="Context Budget">
+                  <option value="smart">Ctx: Smart</option>
+                  <option value="eco">Ctx: Eco</option>
+                  <option value="full">Ctx: Full</option>
+                </select>
+              </div>
+
+              <!-- Compact 1-Tap Thinking Effort Selector (Alt+T to cycle) -->
+              <div class="thinking-pill-wrap" id="thinkingPillWrap" title="Thinking Effort (Alt+T to cycle): Off, Low, High, Max">
+                <span class="thinking-pill-dot" id="thinkingPillDot"></span>
+                <select id="thinkingQuickSelect" class="thinking-quick-select" aria-label="Thinking Effort">
+                  <option value="off">Think: Off</option>
+                  <option value="low" selected>Think: Low</option>
+                  <option value="high">Think: High</option>
+                  <option value="max">Think: Max</option>
+                </select>
+              </div>
+
+              <!-- 1-Click 1-RPM Single-Shot Mode -->
+              <button type="button" id="singleShotBtn" class="single-shot-btn" aria-pressed="false" title="1-RPM Mode: Strictly 1 API call per message + live cooldown countdown">1-RPM</button>
+
+              <!-- 1-Click Unlimited / No-Limit Token Mode -->
+              <button type="button" id="unlimitedTokenBtn" class="unlimited-token-btn" aria-pressed="false" title="∞ No Limit Mode: Sends 100% of current project files &amp; max output tokens">∞ No Limit</button>
+
+              <!-- Live Pre-Send Token Estimate & Session Usage Pill -->
+              <button type="button" id="liveTokenMeterBtn" class="token-meter-pill" title="Estimated input tokens for next message • Session total used (click to compact history)">~0 tok</button>
+
+              <!-- Image Studio Options -->
+              <div class="media-options-bar hidden" id="imageOptionsBar">
+                <select id="imageQuickEngineSelect" class="compact-select" title="Choose Image Creation Engine">
+                  <option value="pollinations_free">Free FLUX (No Key)</option>
+                  <option value="nvidia_nim_image">NVIDIA NIM FLUX.3 Klein</option>
+                  <option value="gemini_native">Gemini 3.1 Image</option>
+                  <option value="openai_images">OpenAI / Custom</option>
+                  <option value="openai_chat_image">OpenRouter Image</option>
+                </select>
+                <select id="imageAspectSelect" class="compact-select" title="Image aspect ratio">
+                  <option value="1:1">1:1 Square</option>
+                  <option value="16:9">16:9 Wide</option>
+                  <option value="9:16">9:16 Portrait</option>
+                  <option value="4:3">4:3 Standard</option>
+                  <option value="3:4">3:4 Vertical</option>
+                </select>
+                <select id="imageCountSelect" class="compact-select" title="Number of images">
+                  <option value="1">1 Image</option>
+                  <option value="2">2 Images</option>
+                </select>
+                <span class="media-hint-pill" id="imageRefHint">Tip: attach image to edit</span>
+              </div>
+
+              <!-- Video Studio Options -->
+              <div class="media-options-bar hidden" id="videoOptionsBar">
+                <select id="videoAspectSelect" class="compact-select" title="Video aspect ratio">
+                  <option value="16:9">16:9 Landscape</option>
+                  <option value="9:16">9:16 Vertical</option>
+                </select>
+                <select id="videoDurationSelect" class="compact-select" title="Video duration">
+                  <option value="5">5 sec</option>
+                  <option value="8">8 sec</option>
+                </select>
+                <span class="media-hint-pill">Tip: attach frame for I2V</span>
+              </div>
+            </div>
+
+            <!-- Active Project File Memory Bar (click any file pill to pin/unpin it in AI context!) -->
+            <div id="chatProjectContextBar" class="chat-project-bar hidden">
+              <div class="chat-project-bar-info">
+                <span class="chat-project-dot"></span>
+                <strong id="chatProjectBarTitle">Project Memory</strong>
+                <div id="chatProjectBarFiles" class="chat-project-file-pills"></div>
+              </div>
+              <div class="chat-project-bar-actions">
+                <button id="chatProjectRulesBtn" type="button" class="mini-btn" title="Create or edit TCX.md persistent project rules">TCX.md</button>
+                <button id="chatProjectCompactBtn" type="button" class="mini-btn" title="Compact older chat history to save API tokens (/compact)">Compact</button>
+                <button id="chatProjectZipBtn" type="button" class="mini-btn" title="Download all remembered project files as .ZIP">↓ .ZIP</button>
+                <button id="chatProjectPreviewBtn" type="button" class="mini-btn primary" title="Open and run all remembered files in Workbench Preview">⚡ Run</button>
+                <button id="chatProjectClearBtn" type="button" class="mini-btn" title="Clear project file memory from this chat (back to pure normal chat)">&times;</button>
+              </div>
+            </div>
+
+            <!-- Attached Images, Files & Folders Preview -->
+            <div id="attachmentsBar" class="attachments-bar hidden"></div>
+
+            <!-- Cursor-Style @File / @Project / @Errors Autocomplete Popover -->
+            <div id="mentionPopover" class="mention-popover hidden" role="listbox" aria-label="Insert file context"></div>
+
+            <!-- Textarea Box (Gemini-Style Capsule with '+' Upload Menu) -->
+            <div class="composer-box" id="composerBox">
+              <div class="composer-actions-left">
+                <input id="imageUploadInput" type="file" multiple accept="image/*" hidden />
+                <input id="fileInput" type="file" multiple accept=".zip,image/*,.txt,.md,.js,.ts,.jsx,.tsx,.py,.html,.htm,.css,.json,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.sql,.xml,.yaml,.yml,.sh,.env,.svg,.csv" hidden />
+                <input id="folderUploadInput" type="file" webkitdirectory directory multiple hidden />
+
+                <div class="composer-plus-wrap" id="composerPlusWrap">
+                  <button id="composerPlusBtn" class="composer-plus-btn" type="button" title="Attach image, files, folder, or voice" aria-label="Attach or upload" aria-haspopup="menu" aria-expanded="false">
+                    <svg class="plus-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+
+                  <div id="composerAttachMenu" class="composer-attach-menu" role="menu" aria-hidden="true">
+                    <label for="imageUploadInput" class="attach-menu-item" role="menuitem">
+                      <span class="attach-menu-icon img-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      </span>
+                      <span class="attach-menu-text">
+                        <strong>Upload Image</strong>
+                        <small>Photos, screenshots &amp; editing</small>
+                      </span>
+                    </label>
+
+                    <label for="fileInput" class="attach-menu-item" role="menuitem">
+                      <span class="attach-menu-icon file-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                      </span>
+                      <span class="attach-menu-text">
+                        <strong>Upload Files / .ZIP</strong>
+                        <small>Code, docs &amp; complete .zip archives</small>
+                      </span>
+                    </label>
+
+                    <label for="folderUploadInput" class="attach-menu-item" role="menuitem">
+                      <span class="attach-menu-icon folder-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 11 15 14"/></svg>
+                      </span>
+                      <span class="attach-menu-text">
+                        <strong>Upload Folder</strong>
+                        <small>Load entire folder into chat or project</small>
+                      </span>
+                    </label>
+
+                    <button id="voiceInputBtn" type="button" class="attach-menu-item" role="menuitem">
+                      <span class="attach-menu-icon voice-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                      </span>
+                      <span class="attach-menu-text">
+                        <strong id="voiceMenuLabel">Voice Input</strong>
+                        <small id="voiceMenuSub">Speak your message hands-free</small>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <textarea
+                id="promptInput"
+                rows="1"
+                placeholder="Ask TCX AI anything..."
+              ></textarea>
+
+              <div class="composer-actions-right">
+                <button id="stopBtn" class="send-btn stop hidden" title="Stop generation" aria-label="Stop generation">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+                <button id="sendBtn" class="send-btn" title="Send / Generate" aria-label="Send message">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="composer-meta">
+              <span id="activePersonaIndicator">Mode: General AI</span>
+              <span class="meta-sep">&bull;</span>
+              <span id="activeProviderIndicator">Provider: Google Gemini</span>
+              <span class="meta-sep">&bull;</span>
+              <span id="activeTokenLimitIndicator">Max: Auto</span>
+            </div>
+          </div>
+        </main>
+
+        <!-- DRAGGABLE SPLITTER (PC) -->
+        <div id="workspaceResizer" class="workspace-resizer" title="Drag to resize pane"></div>
+
+        <!-- LIVE CODE WORKBENCH & UNIVERSAL RUNNER PANE -->
+        <aside id="workbenchPane" class="workbench-pane" aria-label="Live Code Workbench" aria-hidden="true">
+          <div class="workbench-header">
+            <div class="workbench-tabs" role="tablist">
+              <button class="wb-tab active" data-tab="preview">Preview</button>
+              <button class="wb-tab" data-tab="editor">Code Editor</button>
+              <button class="wb-tab" data-tab="console">
+                Console
+                <span id="consoleErrorCount" class="console-badge hidden">0</span>
+              </button>
+            </div>
+            <div class="workbench-controls">
+              <select id="wbLangSelect" class="compact-select" title="Active runner language">
+                <option value="html">HTML / Web</option>
+                <option value="jsx">React / JSX / TS</option>
+                <option value="python">Python (Pygame / Ursina / Pyodide)</option>
+                <option value="lua">Lua (LÖVE2D Browser)</option>
+                <option value="javascript">JavaScript (Phaser / Three.js)</option>
+                <option value="gdscript">GDScript (Godot)</option>
+                <option value="csharp">C# (Unity)</option>
+                <option value="renpy">Ren'Py (.rpy)</option>
+                <option value="css">CSS</option>
+                <option value="cpp">C++ (PC)</option>
+                <option value="c">C (PC)</option>
+                <option value="bash">Shell (PC)</option>
+                <option value="json">JSON</option>
+              </select>
+              <button id="wbRunBtn" class="mini-btn primary" title="Run active file / bundle (Ctrl+Enter)">▶ Run</button>
+              <button id="wbPopoutBtn" class="icon-btn sm" title="Open preview in new tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button>
+              <button id="wbCopyBtn" class="icon-btn sm" title="Copy active file code">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button id="wbDownloadBtn" class="icon-btn sm" title="Download active file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+              <button id="wbCloseBtn" class="icon-btn sm" title="Close Workbench">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Open Project File Tabs -->
+          <div id="wbFileTabs" class="wb-file-tabs"></div>
+
+          <div class="workbench-body">
+            <!-- Live Preview Tab (Supports Bundled Multi-File Apps + Any HTTP/Localhost URL) -->
+            <div id="wbPreviewPanel" class="wb-panel active">
+              <div class="preview-toolbar">
+                <div class="preview-url-wrap">
+                  <span class="preview-proto-dot"></span>
+                  <input id="wbPreviewUrlInput" type="text" value="preview://project" placeholder="preview://project or http://localhost:8000" autocomplete="off" />
+                  <button id="wbPreviewGoBtn" class="mini-btn" title="Load URL or refresh bundle">Go</button>
+                </div>
+                <div class="preview-device-group" role="group" aria-label="Preview viewport">
+                  <button class="device-btn active" data-viewport="desktop" title="Desktop Full Width">PC</button>
+                  <button class="device-btn" data-viewport="tablet" title="Tablet 768px">Tab</button>
+                  <button class="device-btn" data-viewport="mobile" title="Android Phone 390px">Phone</button>
+                </div>
+              </div>
+              <div id="wbPreviewStage" class="preview-stage viewport-desktop">
+                <iframe id="wbPreviewFrame" title="TCX AI Live Preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock" allow="fullscreen; accelerometer; gyroscope; autoplay"></iframe>
+              </div>
+              <div id="wbPreviewErrorBar" class="preview-error-bar hidden">
+                <div class="preview-error-text">
+                  <strong>Runtime Error</strong>
+                  <span id="wbPreviewErrorMsg"></span>
+                </div>
+                <div class="preview-error-actions">
+                  <button id="wbPreviewAutoFixBtn" type="button" class="mini-btn primary">⚡ Quick Fix</button>
+                  <button id="wbPreviewDeepFixBtn" type="button" class="mini-btn deep-fix-btn" title="Run one-shot High Thinking fix without changing your base Think level">🧠 Deep Fix</button>
+                  <button id="wbPreviewOpenConsoleBtn" type="button" class="mini-btn">Console</button>
+                  <button id="wbPreviewDismissErrBtn" type="button" class="mini-btn">&times;</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Line-Numbered Code Editor Tab -->
+            <div id="wbEditorPanel" class="wb-panel">
+              <div class="editor-statusbar">
+                <span id="wbActiveFilenameLabel">index.html</span>
+                <div class="editor-status-actions">
+                  <button id="wbAiEditBtn" class="mini-btn primary" title="Edit selected code or active file with AI (Cursor style)">✨ AI Edit</button>
+                  <button id="wbAiFixFileBtn" class="mini-btn" title="Ask AI to find &amp; fix bugs in this file">Fix</button>
+                  <button id="wbAiExplainBtn" class="mini-btn" title="Ask AI to explain selected code or this file">Explain</button>
+                  <label class="mini-toggle" title="Auto-refresh preview while typing HTML/CSS/JS">
+                    <input id="wbAutoRunToggle" type="checkbox" checked />
+                    <span>Live</span>
+                  </label>
+                  <button id="wbSaveFileBtn" class="mini-btn" title="Save file (Ctrl+S)">Save</button>
+                </div>
+              </div>
+              <div class="code-editor-shell">
+                <pre id="wbLineNumbers" class="editor-gutter" aria-hidden="true">1</pre>
+                <textarea id="wbCodeEditor" spellcheck="false" wrap="off" placeholder="Write HTML, CSS, JS, Python, C++, or Shell code here..."></textarea>
+              </div>
+            </div>
+
+            <!-- Interactive Console & PC Terminal Tab -->
+            <div id="wbConsolePanel" class="wb-panel">
+              <div class="console-toolbar">
+                <span id="consoleModeLabel">Runtime Console &amp; Terminal</span>
+                <div class="console-actions">
+                  <button id="wbCopyConsoleBtn" class="mini-btn">Copy</button>
+                  <button id="wbAskAiFixBtn" class="mini-btn primary">Ask AI to Fix</button>
+                  <button id="wbClearConsoleBtn" class="mini-btn">Clear</button>
+                </div>
+              </div>
+              <div id="wbConsoleLogs" class="console-logs">
+                <div class="console-empty">Ready. Run HTML/JS, Python (in-browser Pyodide or PC Python), or type commands below.</div>
+              </div>
+              <div class="console-input-bar">
+                <span id="consolePromptSymbol" class="console-prompt-sym">&gt;</span>
+                <input id="wbTerminalInput" type="text" placeholder="Type command (help, ls, python main.py, pip install ..., or JS) — works with or without PC Bridge!" autocomplete="off" />
+                <button id="wbTerminalRunBtn" class="mini-btn primary">Run</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL — CRYSTAL-CLEAR 5-TAB BAR -->
+  <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">Model Vault, NVIDIA NIM, PC Bridge &amp; Studio Settings</h2>
+          <p>Save models from NVIDIA NIM, Baseten, Google, DeepSeek, OpenAI, or OpenRouter once — switch in 1 click.</p>
+        </div>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- High-Visibility 5-Tab Bar -->
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" data-settings-tab="vault" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Model Vault</span>
+        </button>
+        <button class="modal-tab" data-settings-tab="modalcom" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4l8 9 8-9v16"/></svg>
+          <span>Modal.com</span>
+        </button>
+        <button class="modal-tab" data-settings-tab="bridge" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>PC Bridge / NIM</span>
+        </button>
+        <button class="modal-tab" data-settings-tab="gemini" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg>
+          <span>Google Gemini</span>
+        </button>
+        <button class="modal-tab" data-settings-tab="media" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Image &amp; Video</span>
+        </button>
+        <button class="modal-tab" data-settings-tab="params" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span>Parameters</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: MULTI-PROXY MODEL VAULT -->
+        <div id="settingsTabVault" class="settings-panel active">
+          <div class="vault-builder-card">
+            <div class="vault-builder-title">Add Model(s) from Any Provider or Proxy</div>
+
+            <div class="form-group">
+              <label>1. Pick Provider Preset (auto-fills Proxy URL &amp; CORS handling)</label>
+              <div id="proxyPresetBar" class="preset-chips">
+                <button type="button" class="chip preset-chip" data-preset="modal_com">Modal.com</button>
+                <button type="button" class="chip preset-chip" data-preset="nvidia_nim">NVIDIA NIM</button>
+                <button type="button" class="chip preset-chip" data-preset="minimax">MiniMax</button>
+                <button type="button" class="chip preset-chip" data-preset="baseten">Baseten</button>
+                <button type="button" class="chip preset-chip" data-preset="deepseek">DeepSeek</button>
+                <button type="button" class="chip preset-chip" data-preset="openai">OpenAI</button>
+                <button type="button" class="chip preset-chip" data-preset="subq">SubQ AI</button>
+                <button type="button" class="chip preset-chip" data-preset="unorouter">UnoRouter</button>
+                <button type="button" class="chip preset-chip" data-preset="openrouter">OpenRouter</button>
+                <button type="button" class="chip preset-chip" data-preset="google_gemini">Google Gemini</button>
+                <button type="button" class="chip preset-chip" data-preset="groq">Groq</button>
+                <button type="button" class="chip preset-chip" data-preset="together">Together AI</button>
+                <button type="button" class="chip preset-chip" data-preset="mistral">Mistral</button>
+                <button type="button" class="chip preset-chip" data-preset="ollama">Ollama Local</button>
+                <button type="button" class="chip preset-chip" data-preset="lmstudio">LM Studio</button>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="vaultProviderNameInput">Provider Label</label>
+                <input id="vaultProviderNameInput" type="text" placeholder="e.g. NVIDIA NIM, Baseten, DeepSeek" autocomplete="off" />
+              </div>
+
+              <div class="form-group">
+                <label for="vaultEngineSelect">API Format &amp; Type</label>
+                <div class="split-select-row">
+                  <select id="vaultEngineSelect" class="form-select">
+                    <option value="openai">OpenAI-Compatible</option>
+                    <option value="gemini">Google Gemini Native</option>
+                  </select>
+                  <select id="vaultTypeSelect" class="form-select">
+                    <option value="chat">Chat / Vision</option>
+                    <option value="image">Image Gen</option>
+                    <option value="video">Video Gen</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="proxyUrlInput">2. Proxy / Endpoint URL</label>
+              <input id="proxyUrlInput" type="url" placeholder="https://integrate.api.nvidia.com/v1/chat/completions" autocomplete="off" />
+              <p class="field-hint">Works with base URLs (<code>.../v1</code>) or full endpoints. NVIDIA NIM automatically uses PC Bridge / CORS Relay to bypass browser CORS blocks.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="proxyApiKeyInput">3. API Key <span class="muted-label">(Saved with each model — nvapi-..., sk-..., AIza...)</span></label>
+              <div class="input-with-action">
+                <input id="proxyApiKeyInput" type="password" placeholder="nvapi-... / sk-... / AIza..." autocomplete="off" />
+                <button id="toggleProxyKeyVisBtn" class="mini-btn" type="button">Show</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="proxyModelInput">4. Model ID(s) <span class="muted-label">(Add one OR paste many separated by commas / new lines)</span></label>
+              <textarea id="proxyModelInput" rows="2" placeholder="meta/llama-3.3-70b-instruct, deepseek-ai/deepseek-r1&#10;Or click 'Fetch Available Models' to bulk-check &amp; save!"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input id="vaultUseRelayToggle" type="checkbox" />
+                <span>Route this model through PC Bridge / CORS Relay (required for NVIDIA NIM in browser)</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="proxyCustomHeadersInput">Optional Extra Headers (JSON)</label>
+              <input id="proxyCustomHeadersInput" type="text" placeholder='{"HTTP-Referer":"https://tcx-ai.local","X-Title":"TCX AI"}' autocomplete="off" />
+            </div>
+
+            <div class="form-row">
+              <button id="saveToVaultBtn" class="btn-primary" type="button">★ Save Model(s) to Vault</button>
+              <button id="fetchProxyModelsBtn" class="mini-btn" type="button">Fetch Available Models</button>
+              <button id="testProxyBtn" class="mini-btn" type="button">Test Connection</button>
+            </div>
+
+            <!-- Bulk Fetched Models Picker -->
+            <div id="bulkFetchPanel" class="bulk-fetch-panel hidden">
+              <div class="bulk-fetch-header">
+                <span id="bulkFetchCount">Fetched Models</span>
+                <div class="bulk-fetch-actions">
+                  <input id="bulkFetchFilterInput" name="tcx_bulk_q" type="search" placeholder="Filter models..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')" />
+                  <button id="bulkSelectAllBtn" class="mini-btn" type="button" title="Select all visible models in this fetched list">Select All</button>
+                  <button id="bulkDeselectAllBtn" class="mini-btn" type="button" title="Deselect all visible models">Clear</button>
+                  <select id="bulkTestTimeoutSelect" class="compact-select" title="Max time to wait for slow or reasoning AI models to reply">
+                    <option value="30">Wait 30s</option>
+                    <option value="45" selected>Wait 45s</option>
+                    <option value="60">Wait 60s</option>
+                    <option value="90">Wait 90s</option>
+                  </select>
+                  <button id="testBulkFreeBtn" class="mini-btn primary" type="button" title="Message ALL checked/visible models at once in parallel and sort working free models Best → Worst">Test All At Once</button>
+                  <button id="stopBulkTestBtn" class="mini-btn danger hidden" type="button">Stop Test</button>
+                  <button id="saveSelectedBulkBtn" class="mini-btn primary-outline" type="button">Save Checked</button>
+                  <button id="closeBulkFetchBtn" class="mini-btn" type="button">Hide</button>
+                </div>
+              </div>
+              <div id="bulkTestProgressBar" class="bulk-test-progress hidden">
+                <div class="bulk-test-progress-top">
+                  <span id="bulkTestProgressText">Testing models...</span>
+                  <span id="bulkTestStatsText">0 working • 0 paid/failed</span>
+                </div>
+                <div class="bulk-test-track"><div id="bulkTestProgressFill" class="bulk-test-fill"></div></div>
+              </div>
+              <div id="bulkFetchList" class="bulk-fetch-list"></div>
+            </div>
+
+            <!-- Separate Verified Working Free Models List -->
+            <div id="workingModelsPanel" class="working-models-panel hidden">
+              <div class="working-models-header">
+                <div class="working-models-title-wrap">
+                  <span class="working-dot"></span>
+                  <strong id="workingModelsCount">Working Free Models (0)</strong>
+                </div>
+                <div class="bulk-fetch-actions">
+                  <button id="workingSelectAllBtn" class="mini-btn" type="button">Select All</button>
+                  <button id="workingDeselectAllBtn" class="mini-btn" type="button">Clear</button>
+                  <button id="saveWorkingModelsBtn" class="mini-btn primary" type="button">★ Save Checked to Vault</button>
+                  <button id="clearWorkingModelsBtn" class="mini-btn danger" type="button" title="Clear tested working list">Reset</button>
+                </div>
+              </div>
+              <div id="workingModelsList" class="bulk-fetch-list working-models-list"></div>
+            </div>
+          </div>
+
+          <!-- Saved Models Vault List -->
+          <div class="form-group">
+            <div class="vault-list-header">
+              <label>Your Saved Models (<span id="savedVaultCount">0</span>) — 1-Click Switch Anytime</label>
+              <div class="vault-io-actions">
+                <button id="exportVaultBtn" class="mini-btn" type="button">Export JSON</button>
+                <label class="mini-btn" style="cursor:pointer">
+                  <span>Import JSON</span>
+                  <input id="importVaultInput" type="file" accept=".json" hidden />
+                </label>
+              </div>
+            </div>
+            <div id="vaultModelsList" class="proxy-profiles-list"></div>
+          </div>
+        </div>
+
+        <!-- DEDICATED TAB: MODAL.COM (HTTP 429 FIX + SMART DIRECT/PHP/WORKER ROUTING) -->
+        <div id="settingsTabModalCom" class="settings-panel">
+          <div class="vault-builder-card">
+            <div class="vault-builder-title">Modal.com Dedicated Setup (HTTP 429 &amp; CORS Fixed)</div>
+            <p class="field-hint">
+              <strong>Why 429 happens:</strong> Modal limits shared endpoints to <strong>1 concurrent request</strong> and rate-limits busy shared hosting IPs. <strong>Smart Auto</strong> tries your browser&rsquo;s own IP first, pauses background sync during chat, and retries 429s cleanly with <code>Retry-After</code> + jitter.
+            </p>
+
+            <div class="form-group">
+              <label for="modalRegionSelect">1. Modal Endpoint Type</label>
+              <select id="modalRegionSelect" class="form-select">
+                <option value="https://api.us-west-2.modal.direct/v1/chat/completions">Modal Direct US-West-2 (GLM-5 / GLM-5.1 Research)</option>
+                <option value="https://inference.us-west.modal.direct/v1/chat/completions">Modal Inference US-West (inference.us-west.modal.direct/v1)</option>
+                <option value="https://inference.eu-west.modal.direct/v1/chat/completions">Modal Inference EU-West (inference.eu-west.modal.direct/v1)</option>
+                <option value="https://api.modal.com/v1/chat/completions">Modal Unified Model API (api.modal.com/v1)</option>
+                <option value="custom">Custom Modal Endpoint URL (*.modal.direct / *.modal.run)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="modalEndpointUrlInput">Modal Endpoint URL</label>
+              <input id="modalEndpointUrlInput" type="url" value="https://api.us-west-2.modal.direct/v1/chat/completions" placeholder="https://api.us-west-2.modal.direct/v1/chat/completions" autocomplete="off" />
+              <p class="field-hint">Auto-adds <code>/v1/chat/completions</code> if you paste only the base host.</p>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="modalApiKeyInput">2. Modal API Key / Proxy Token ID</label>
+                <div class="input-with-action">
+                  <input id="modalApiKeyInput" type="password" placeholder="modalresearch_... or wk-..." autocomplete="off" />
+                  <button id="toggleModalKeyVisBtn" class="mini-btn" type="button">Show</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="modalTokenSecretInput">Proxy Token Secret <span class="muted-label">(Only if using wk- / ws- pair)</span></label>
+                <div class="input-with-action">
+                  <input id="modalTokenSecretInput" type="password" placeholder="Optional ws-... secret" autocomplete="off" />
+                  <button id="toggleModalSecretVisBtn" class="mini-btn" type="button">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>3. Pick or Enter Modal Model ID(s)</label>
+              <div id="modalQuickModels" class="preset-chips">
+                <button type="button" class="chip modal-model-chip" data-modal-model="zai-org/GLM-5-FP8" data-modal-url="https://api.us-west-2.modal.direct/v1/chat/completions">zai-org/GLM-5-FP8</button>
+                <button type="button" class="chip modal-model-chip" data-modal-model="zai-org/GLM-5.1-FP8" data-modal-url="https://api.us-west-2.modal.direct/v1/chat/completions">zai-org/GLM-5.1-FP8</button>
+                <button type="button" class="chip modal-model-chip" data-modal-model="zai-org/GLM-5.4" data-modal-url="https://inference.us-west.modal.direct/v1/chat/completions">zai-org/GLM-5.4</button>
+                <button type="button" class="chip modal-model-chip" data-modal-model="zai-org/GLM-5.3" data-modal-url="https://inference.us-west.modal.direct/v1/chat/completions">zai-org/GLM-5.3</button>
+                <button type="button" class="chip modal-model-chip" data-modal-model="auto" data-modal-url="https://api.modal.com/v1/chat/completions">auto (Modal API)</button>
+              </div>
+              <input id="modalModelIdInput" type="text" value="zai-org/GLM-5-FP8" placeholder="zai-org/GLM-5-FP8 (or your Modal endpoint hostname)" autocomplete="off" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="modalRouteSelect">4. Connection Route (Anti-429)</label>
+                <select id="modalRouteSelect" class="form-select">
+                  <option value="smart_auto">Smart Auto (Direct Browser First &rarr; Auto Relay on CORS)</option>
+                  <option value="php_relay">InfinityFree PHP Relay (tcx_api.php w/ In-PHP 429 Backoff)</option>
+                  <option value="worker">Personal Cloudflare Worker Relay (Dedicated IP, Zero 429)</option>
+                  <option value="direct">Direct Browser Only (Your Own IP, Never Uses PHP)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="modalWorkerUrlInput">Optional Personal Worker URL <span class="muted-label">(Free 100k/day private IP)</span></label>
+                <div class="input-with-action">
+                  <input id="modalWorkerUrlInput" type="url" value="https://tcx-relay.jaymalviya20032.workers.dev" placeholder="https://tcx-relay.jaymalviya20032.workers.dev" autocomplete="off" />
+                  <button id="copyModalWorkerBtn" class="mini-btn" type="button" title="Copy 60-second Cloudflare Worker script">Copy JS</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <button id="modalSaveAndUseBtn" class="btn-primary" type="button">★ Save &amp; Use Modal Model</button>
+              <button id="modalFetchListBtn" class="mini-btn" type="button">Fetch Modal Models (/v1/models)</button>
+              <button id="modalTestConnBtn" class="mini-btn" type="button">Test Modal Connection</button>
+            </div>
+
+            <div id="modalFetchedPanel" class="bulk-fetch-panel hidden">
+              <div class="bulk-fetch-header">
+                <span id="modalFetchedCount">Modal Models</span>
+                <div class="bulk-fetch-actions">
+                  <button id="modalSelectAllBtn" class="mini-btn" type="button">Select All</button>
+                  <button id="modalDeselectAllBtn" class="mini-btn" type="button">Clear</button>
+                  <button id="modalSaveCheckedBtn" class="mini-btn primary" type="button">Save Checked to Vault</button>
+                  <button id="modalHideFetchedBtn" class="mini-btn" type="button">Hide</button>
+                </div>
+              </div>
+              <div id="modalFetchedList" class="bulk-fetch-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LOCAL PC BRIDGE & NVIDIA NIM CORS RELAY -->
+        <div id="settingsTabBridge" class="settings-panel">
+          <div class="vault-builder-card">
+            <div class="vault-builder-title">Local PC Bridge (Real PC Access + Zero-CORS NVIDIA NIM)</div>
+            <p class="field-hint">
+              NVIDIA NIM (<code>integrate.api.nvidia.com</code>) blocks direct browser requests (CORS). Running <code>python tcx_bridge.py</code> on your PC fixes NVIDIA NIM with full real-time streaming <strong>AND</strong> gives Developer Mode full access to your PC files, Python, Node, C++, and Terminal!
+            </p>
+
+            <div class="form-group">
+              <label for="bridgeUrlInput">PC Bridge URL</label>
+              <div class="input-with-action">
+                <input id="bridgeUrlInput" type="url" placeholder="http://127.0.0.1:7337" autocomplete="off" />
+                <button id="testBridgeBtn" class="mini-btn primary" type="button">Connect</button>
+              </div>
+              <p id="bridgeInfoText" class="field-hint">Status: Not connected. Start with <code>python tcx_bridge.py</code> in your project folder.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="bridgeWorkspaceInput">PC Workspace Folder Path <span class="muted-label">(When Bridge is connected)</span></label>
+              <div class="input-with-action">
+                <input id="bridgeWorkspaceInput" type="text" placeholder="e.g. D:\Projects\my-app" autocomplete="off" />
+                <button id="setBridgeWorkspaceBtn" class="mini-btn" type="button">Switch Folder</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <button id="downloadBridgePyBtn" class="mini-btn primary" type="button">Download tcx_bridge.py</button>
+              <button id="copyBridgeCmdBtn" class="mini-btn" type="button">Copy Start Command</button>
+              <button id="openBridgeHealthBtn" class="mini-btn" type="button" title="Open bridge /health directly in a new tab to verify Python is running">Test in New Tab</button>
+            </div>
+            <p class="field-hint">
+              <strong>Zero-Block Tip:</strong> If your browser blocks <code>https://</code> &rarr; <code>http://127.0.0.1:7337</code>, unzip TCX AI on your PC and run <code>python tcx_bridge.py --open</code> — it opens TCX AI directly at <code>http://127.0.0.1:7337/</code> with zero mixed-content blocks!
+            </p>
+          </div>
+
+          <div class="vault-builder-card">
+            <div class="vault-builder-title">Optional Cloud CORS Relay (For NVIDIA NIM on Android away from PC)</div>
+            <div class="form-group">
+              <label for="corsRelayUrlInput">Custom CORS Relay / Cloudflare Worker URL</label>
+              <input id="corsRelayUrlInput" type="url" value="https://tcx-relay.jaymalviya20032.workers.dev" placeholder="https://tcx-relay.jaymalviya20032.workers.dev" autocomplete="off" />
+              <p class="field-hint">
+                Want NVIDIA NIM on Android without your PC? Deploy the included <code>cloudflare-cors-worker.js</code> free on Cloudflare Workers and paste its URL here.
+              </p>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input id="autoCorsRelayToggle" type="checkbox" checked />
+                <span>Auto-fallback to PC Bridge / CORS Relay when an API is blocked by browser CORS (NVIDIA NIM, etc.)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: GOOGLE GEMINI DEFAULT KEY -->
+        <div id="settingsTabGemini" class="settings-panel">
+          <div class="form-group">
+            <label for="apiKeyInput">Google AI Studio API Key (Built-in Gemini, Gemma, Imagen &amp; Veo)</label>
+            <div class="input-with-action">
+              <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" />
+              <button id="toggleApiKeyVisBtn" class="mini-btn" type="button">Show</button>
+            </div>
+            <p class="field-hint">
+              Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>. Saved locally in your browser.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="geminiBaseUrlInput">Optional Gemini Base URL Override</label>
+            <input id="geminiBaseUrlInput" type="url" placeholder="https://generativelanguage.googleapis.com/v1beta" />
+          </div>
+
+          <div class="form-row">
+            <button id="testApiKeyBtn" class="mini-btn primary" type="button">Test Gemini Key</button>
+            <button id="modalFetchModelsBtn" class="mini-btn" type="button">Fetch &amp; Add Gemini Models</button>
+            <button id="clearApiKeyBtn" class="mini-btn danger" type="button">Clear Key</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: IMAGE & VIDEO GENERATION SETTINGS -->
+        <div id="settingsTabMedia" class="settings-panel">
+          <div class="vault-builder-card">
+            <div class="vault-builder-title">Image Generation Engine (Free No-Key, NVIDIA NIM FLUX.3 Klein, Gemini 3.1, OpenAI &amp; OpenRouter)</div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="imageEngineSelect">Default Image Engine</label>
+                <select id="imageEngineSelect" class="form-select">
+                  <option value="pollinations_free">Free Built-in FLUX / Pollinations (No API Key Needed)</option>
+                  <option value="nvidia_nim_image">NVIDIA NIM Image Gen (ai.api.nvidia.com — uses nvapi- key)</option>
+                  <option value="gemini_native">Google Gemini 3.1 Native Image (Chat/Edit)</option>
+                  <option value="gemini_imagen">Google Imagen (:predict API)</option>
+                  <option value="openai_images">OpenAI-Compatible (/images/generations)</option>
+                  <option value="openai_chat_image">OpenRouter / Proxy Chat Image</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="imageModelInput">Image Model ID</label>
+                <input id="imageModelInput" type="text" placeholder="black-forest-labs/flux-3-image-klein / flux / gemini-3.1-flash-image" autocomplete="off" />
+              </div>
+            </div>
+            <div class="preset-chips" id="imageModelPresets">
+              <button type="button" class="chip img-preset" data-engine="nvidia_nim_image" data-model="black-forest-labs/flux-3-image-klein" data-url="https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein">NVIDIA FLUX.3 Klein</button>
+              <button type="button" class="chip img-preset" data-engine="nvidia_nim_image" data-model="black-forest-labs/flux.1-schnell" data-url="https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell">NVIDIA FLUX.1-schnell</button>
+              <button type="button" class="chip img-preset" data-engine="nvidia_nim_image" data-model="black-forest-labs/flux.1-dev" data-url="https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev">NVIDIA FLUX.1-dev</button>
+              <button type="button" class="chip img-preset" data-engine="nvidia_nim_image" data-model="stabilityai/stable-diffusion-3-medium" data-url="https://ai.api.nvidia.com/v1/genai/stabilityai/stable-diffusion-3-medium">NVIDIA SD3 Medium</button>
+              <button type="button" class="chip img-preset" data-engine="pollinations_free" data-model="flux" data-url="">Free FLUX (No Key)</button>
+              <button type="button" class="chip img-preset" data-engine="gemini_native" data-model="gemini-3.1-flash-image" data-url="">Gemini 3.1 Flash Image</button>
+              <button type="button" class="chip img-preset" data-engine="openai_images" data-model="gpt-image-1" data-url="https://api.openai.com/v1/images/generations">OpenAI gpt-image-1</button>
+              <button type="button" class="chip img-preset" data-engine="openai_chat_image" data-model="google/gemini-3.1-flash-image" data-url="https://openrouter.ai/api/v1/chat/completions">OpenRouter Image</button>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="imageProxyUrlInput">Image Endpoint / Proxy URL</label>
+                <input id="imageProxyUrlInput" type="url" placeholder="Auto-filled by preset (blank for Free FLUX or Gemini)" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="imageProxyKeyInput">Image API Key <span class="muted-label">(Blank = auto-reuses your NVIDIA NIM / Gemini / Proxy key)</span></label>
+                <input id="imageProxyKeyInput" type="password" placeholder="Optional separate key..." autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <div class="vault-builder-card">
+            <div class="vault-builder-title">Video Generation Engine</div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="videoEngineSelect">Default Video Engine</label>
+                <select id="videoEngineSelect" class="form-select">
+                  <option value="gemini_veo">Google Veo (:predictLongRunning)</option>
+                  <option value="openai_video">Custom / OpenAI-Compatible Video Proxy</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="videoModelInput">Video Model ID</label>
+                <input id="videoModelInput" type="text" placeholder="veo-3.1-generate-preview" autocomplete="off" />
+              </div>
+            </div>
+            <div class="preset-chips" id="videoModelPresets">
+              <button type="button" class="chip vid-preset" data-engine="gemini_veo" data-model="veo-3.1-generate-preview">Veo 3.1 Preview</button>
+              <button type="button" class="chip vid-preset" data-engine="gemini_veo" data-model="veo-3.0-generate-001">Veo 3.0</button>
+              <button type="button" class="chip vid-preset" data-engine="gemini_veo" data-model="veo-2.0-generate-001">Veo 2.0</button>
+              <button type="button" class="chip vid-preset" data-engine="openai_video" data-model="sora-2" data-url="https://api.openai.com/v1/videos">OpenAI / Custom Video</button>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="videoProxyUrlInput">Video Proxy URL</label>
+                <input id="videoProxyUrlInput" type="url" placeholder="https://your-proxy.com/v1/videos/generations" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="videoProxyKeyInput">Video API Key <span class="muted-label">(Blank = use Gemini / active key)</span></label>
+                <input id="videoProxyKeyInput" type="password" placeholder="Optional separate key..." autocomplete="off" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: GENERATION PARAMETERS -->
+        <div id="settingsTabParams" class="settings-panel">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="tempRange">Temperature: <strong id="tempValue">0.7</strong></label>
+              <input id="tempRange" type="range" min="0" max="2" step="0.1" value="0.7" />
+              <p class="field-hint">Lower = deterministic code, higher = creative.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="topPRange">Top-P: <strong id="topPValue">0.95</strong></label>
+              <input id="topPRange" type="range" min="0.1" max="1" step="0.05" value="0.95" />
+              <p class="field-hint">Nucleus sampling diversity cutoff.</p>
+            </div>
+          </div>
+
+          <div class="vault-builder-card model-limit-card">
+            <div class="vault-builder-title-row">
+              <div class="vault-builder-title">Live Net Model Specs, Auto-Max Limits &amp; Thinking Mode</div>
+              <button id="syncOnlineSpecsBtn" class="mini-btn primary" type="button" title="Download latest model context limits, max output tokens &amp; thinking support from the internet">↻ Sync Specs from Net</button>
+            </div>
+            <div id="onlineSpecsStatusLine" class="field-hint">Online Model Specs Database: Checking...</div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="thinkingModeSelect">Thinking / Reasoning Mode</label>
+                <select id="thinkingModeSelect" class="form-select">
+                  <option value="off">Off (Instant &amp; lowest token usage)</option>
+                  <option value="low">Low (Fast reasoning for daily edits — recommended default)</option>
+                  <option value="medium">Medium (Balanced reasoning)</option>
+                  <option value="high">High (Deep reasoning for complex bugs &amp; architecture)</option>
+                  <option value="max">Max / xHigh (Highest intelligence — heaviest token usage)</option>
+                </select>
+                <p class="field-hint">Auto-maps to Gemini <code>thinkingConfig</code>, OpenAI <code>reasoning_effort</code>, OpenRouter <code>reasoning</code>, &amp; NVIDIA NIM / Modal <code>chat_template_kwargs</code>.</p>
+              </div>
+              <div class="form-group" style="justify-content:center;gap:8px;">
+                <label class="checkbox-row">
+                  <input id="autoMaxTokensToggle" type="checkbox" checked />
+                  <span><strong>Auto-Apply Max Settings</strong> (native max output tokens, full context window &amp; optimal reasoning for each model)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="autoSyncSpecsToggle" type="checkbox" checked />
+                  <span><strong>Auto-Download Model Specs from Net</strong> (OpenRouter &amp; LiteLLM registries, cached 24h)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="smartPatchModeToggle" type="checkbox" checked />
+                  <span><strong>Smart Surgical Edit Mode</strong> (patch existing files via SEARCH/REPLACE &amp; Hashlines instead of rewriting whole files — saves 70–95% tokens)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="autoContinueCodeToggle" type="checkbox" checked />
+                  <span><strong>Auto-Continue Coding</strong> across max output token limits</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="singleShotSettingsToggle" type="checkbox" />
+                  <span><strong>1-RPM Single-Shot Mode</strong> (strictly 1 API call per message — disables hidden Read/Auto-Verify/Auto-Continue bursts &amp; auto-waits cleanly on 1-RPM cooldowns; also auto-activates on any 1-RPM model!)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="unlimitedTokenSettingsToggle" type="checkbox" />
+                  <span><strong>∞ No Limit Token Mode</strong> (sends 100% of current project files untruncated &amp; max output — still keeps safe Surgical Edits &amp; Anti-Regression on large files!)</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="detectedModelSpecBadge" class="model-spec-pill">Detected: loading...</div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="maxTokensInput">Max Output Tokens <span id="maxTokensModeHint" class="muted-label">(Auto)</span></label>
+              <input id="maxTokensInput" type="number" min="256" max="384000" step="256" value="65536" />
+              <p class="field-hint">Uncheck Auto-set above to force a manual cap. Self-healing retry auto-adjusts if a proxy enforces a lower limit.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="contextTurnsInput">History Context Limit (Messages)</label>
+              <input id="contextTurnsInput" type="number" min="2" max="60" step="2" value="12" />
+              <p class="field-hint">Recent turns sent with each message (10–14 saves 60%+ tokens).</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contextBudgetSettingsSelect">Token Saver / Context Strategy</label>
+            <select id="contextBudgetSettingsSelect" class="form-select">
+              <option value="smart">Smart (Cursor/Antigravity — Repo Map + only relevant/pinned files, prompt-cache friendly)</option>
+              <option value="eco">Eco (Ultra-Low Tokens — Repo Map + pinned/mentioned files + last 6 turns, no Hashline overhead)</option>
+              <option value="full">Full Workspace (Send all project files every turn — higher token usage)</option>
+            </select>
+            <p class="field-hint">Smart &amp; Eco keep the system prompt static for server-side Prompt Caching (up to 75–90% cheaper cached input tokens) and strip duplicate ZIP uploads automatically.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="customSystemPromptInput">Custom System Prompt Override <span class="muted-label">(Optional)</span></label>
+            <textarea id="customSystemPromptInput" rows="3" placeholder="Leave blank to use the selected Coding Mode / Dev Mode Agent prompt..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input id="streamToggle" type="checkbox" checked />
+              <span>Enable real-time token streaming (SSE)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="settingsFeedback" class="settings-feedback hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <span class="footer-active-summary" id="modalActiveSummary">Active: gemini-3-flash-preview</span>
+        </div>
+        <div class="modal-footer-right">
+          <button id="cancelSettingsBtn" class="mini-btn">Close</button>
+          <button id="saveSettingsBtn" class="btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT SIGN IN / REGISTER & SERVER-SIDE SYNC MODAL -->
+  <div id="authModal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="authModalTitle">
+    <div class="modal-card auth-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="authModalTitle">Account &amp; Server Sync</h2>
+          <p>Sign in with a simple ID &amp; password so your models, API keys, chats &amp; projects stay saved on the server across devices.</p>
+        </div>
+        <button id="closeAuthBtn" class="icon-btn" aria-label="Close account modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Direct Site PHP Storage Status (InfinityFree tcx_api.php) -->
+        <div class="vault-builder-card server-conn-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <p id="authServerStatusText" class="field-hint" style="margin:0;">Connecting to InfinityFree PHP storage (./tcx_api.php)...</p>
+            <button id="authTestServerBtn" class="mini-btn" type="button">Recheck</button>
+          </div>
+          <details class="thinking-box" style="margin:4px 0 0;">
+            <summary>Advanced: Custom PHP Sync Endpoint (Optional)</summary>
+            <div style="padding:8px;">
+              <input id="authServerUrlInput" type="url" placeholder="Leave blank — automatically uses ./tcx_api.php on InfinityFree" autocomplete="off" />
+            </div>
+          </details>
+        </div>
+
+        <!-- LOGGED-OUT VIEW: SIGN IN / REGISTER -->
+        <div id="authLoggedOutView" class="auth-view">
+          <div class="auth-mode-tabs" role="tablist">
+            <button type="button" id="authTabLogin" class="auth-tab active" data-auth-tab="login">Sign In</button>
+            <button type="button" id="authTabRegister" class="auth-tab" data-auth-tab="register">Register New ID</button>
+          </div>
+
+          <form id="authForm" class="auth-form" autocomplete="on">
+            <div class="form-group">
+              <label for="authUsernameInput">Simple User ID</label>
+              <input id="authUsernameInput" type="text" placeholder="e.g. harsh, dev01, myname" autocomplete="username" minlength="3" maxlength="32" required />
+            </div>
+
+            <div class="form-group">
+              <label for="authPasswordInput">Password</label>
+              <div class="input-with-action">
+                <input id="authPasswordInput" type="password" placeholder="Enter password (min 4 chars)" autocomplete="current-password" minlength="4" required />
+                <button id="toggleAuthPassVisBtn" class="mini-btn" type="button">Show</button>
+              </div>
+            </div>
+
+            <div id="authConfirmGroup" class="form-group hidden">
+              <label for="authConfirmInput">Confirm Password</label>
+              <input id="authConfirmInput" type="password" placeholder="Re-enter password" autocomplete="new-password" minlength="4" />
+            </div>
+
+            <label class="checkbox-row">
+              <input id="authRememberToggle" type="checkbox" checked />
+              <span><strong>Remember me</strong> (stay signed in automatically for 30 days)</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="authMergeLocalToggle" type="checkbox" checked />
+              <span>Keep &amp; upload my current browser models/chats if account is empty</span>
+            </label>
+
+            <button id="authSubmitBtn" class="btn-primary full-w" type="submit">Sign In &amp; Sync My Data</button>
+          </form>
+        </div>
+
+        <!-- SIGNED-IN VIEW: ACCOUNT DASHBOARD -->
+        <div id="authLoggedInView" class="auth-view hidden">
+          <div class="auth-profile-box">
+            <div class="auth-avatar-badge" id="authProfileInitials">ID</div>
+            <div class="auth-profile-meta">
+              <strong id="authProfileUsername">@user</strong>
+              <span id="authProfileLastSync">Synced with server</span>
+            </div>
+            <span class="workspace-badge pc-live" id="authSyncStateBadge">SYNCED</span>
+          </div>
+
+          <div class="sync-stats-grid">
+            <div class="sync-stat-card">
+              <strong id="syncStatModels">0</strong>
+              <span>Saved Models</span>
+            </div>
+            <div class="sync-stat-card">
+              <strong id="syncStatChats">0</strong>
+              <span>Chats</span>
+            </div>
+            <div class="sync-stat-card">
+              <strong id="syncStatProjects">0</strong>
+              <span>Projects</span>
+            </div>
+          </div>
+
+          <div class="vault-builder-card">
+            <label class="checkbox-row">
+              <input id="authAutoSyncToggle" type="checkbox" checked />
+              <span><strong>Auto-Save to Server</strong> whenever models, API keys, chats, or projects change</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="authAutoRefreshModelsToggle" type="checkbox" checked />
+              <span><strong>Auto-Update Model Lists</strong> on sign-in (so you never have to manually re-add new models)</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <button id="authSyncPushBtn" class="btn-primary" type="button">↑ Save to Server Now</button>
+            <button id="authSyncPullBtn" class="mini-btn" type="button">↓ Pull from Server</button>
+            <button id="authSignOutBtn" class="mini-btn danger" type="button">Sign Out</button>
+          </div>
+
+          <details class="thinking-box" style="margin-top:4px;">
+            <summary>Change Password</summary>
+            <div style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+              <input id="authOldPassInput" type="password" placeholder="Current password" />
+              <input id="authNewPassInput" type="password" placeholder="New password (min 4 chars)" />
+              <button id="authChangePassBtn" class="mini-btn primary" type="button">Update Password</button>
+            </div>
+          </details>
+        </div>
+
+        <div id="authFeedback" class="settings-feedback hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="field-hint">Stored directly on your InfinityFree hosting via <code>tcx_api.php</code>.</span>
+        <button id="closeAuthFooterBtn" class="mini-btn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CURSOR / ANTIGRAVITY DIFF REVIEW MODAL -->
+  <div id="diffModal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="diffModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="diffModalTitle">Review AI File Changes (Diff)</h2>
+          <p id="diffModalSubtitle">Inspect changes before applying to your workspace. A rollback checkpoint is saved automatically.</p>
+        </div>
+        <button id="closeDiffBtn" class="icon-btn" aria-label="Close diff review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="diffModalBody" class="modal-body diff-modal-body"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="diffDownloadZipBtn" class="mini-btn" type="button">↓ Download All as .ZIP</button>
+        </div>
+        <div class="modal-footer-right">
+          <button id="cancelDiffBtn" class="mini-btn" type="button">Cancel</button>
+          <button id="applyDiffSelectedBtn" class="btn-primary" type="button">⚡ Apply Selected &amp; Run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="lightboxModal" class="lightbox-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-toolbar">
+      <span id="lightboxCaption" class="lightbox-caption">Image Preview</span>
+      <div class="lightbox-actions">
+        <button id="lightboxUseInputBtn" class="mini-btn primary">Use as Input</button>
+        <button id="lightboxDownloadBtn" class="mini-btn">Download</button>
+        <button id="lightboxCloseBtn" class="icon-btn" aria-label="Close image preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" src="" alt="Full size preview" />
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE ERROR & DIAGNOSTICS CONSOLE (Only opens when clicked!) -->
+  <section id="errorLogDrawer" class="error-log-drawer hidden" aria-label="Error and Diagnostics Log" aria-hidden="true">
+    <div class="error-log-header">
+      <div class="error-log-title-wrap">
+        <span class="error-log-dot" id="errorLogStatusDot"></span>
+        <strong>Error &amp; Diagnostics Log</strong>
+        <span id="errorLogCountLabel" class="error-log-count">0 errors</span>
+      </div>
+      <div class="error-log-controls">
+        <button id="copyLatestErrorBtn" class="mini-btn primary" type="button" title="Copy latest error report (API keys auto-hidden)">Copy Latest</button>
+        <button id="copyAllErrorsBtn" class="mini-btn" type="button" title="Copy full error log report">Copy All</button>
+        <button id="clearErrorLogBtn" class="mini-btn danger" type="button" title="Clear all logged errors">Clear</button>
+        <button id="closeErrorLogBtn" class="icon-btn sm" type="button" title="Collapse Error Log" aria-label="Close Error Log">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="errorLogFilters" class="error-log-filters" role="tablist">
+      <button type="button" class="err-filter-btn active" data-err-filter="all">All</button>
+      <button type="button" class="err-filter-btn" data-err-filter="network">Network / CORS</button>
+      <button type="button" class="err-filter-btn" data-err-filter="api">API / HTTP</button>
+      <button type="button" class="err-filter-btn" data-err-filter="stream">Stream / SSE</button>
+      <button type="button" class="err-filter-btn" data-err-filter="runtime">Runtime / Py</button>
+      <button type="button" class="err-filter-btn" data-err-filter="system">System</button>
+    </div>
+    <div id="errorLogList" class="error-log-list">
+      <div class="error-log-empty">No errors recorded in this session yet. Any network, CORS, HTTP API, SSE stream, Python, or runtime error will be captured here with full copyable details (API keys automatically redacted).</div>
+    </div>
+  </section>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Logic -->
+  <script defer src="app.js?v=67"></script>
+</body>
+</html>
